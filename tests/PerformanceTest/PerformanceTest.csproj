@@ -17,7 +17,6 @@
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" />
     <!-- Remove packages/usings inherited from tests/Directory.Build.props -->
-    <PackageReference Remove="GitHubActionsTestLogger" />
     <PackageReference Remove="xunit.v3.mtp-v2" />
     <Using Remove="Xunit" />
     <Using Remove="Exec.Abstractions" />
