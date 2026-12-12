@@ -34,6 +34,7 @@ public sealed class NuGetHelper : INuGetHelper, IDisposable
     private readonly PackageSourceMapping _packageSourceMapping;
     private readonly string _globalPackagesFolder;
     private readonly FrameworkReducer _frameworkReducer = new();
+    private readonly ConcurrentDictionary<string, SemaphoreSlim> _packageDownloadLocks = new(StringComparer.OrdinalIgnoreCase);
 
     private readonly LoggerBase _nugetLogger;
     private readonly ILogger _logger;
@@ -111,36 +112,45 @@ public sealed class NuGetHelper : INuGetHelper, IDisposable
     public async Task<string?> DownloadPackage(string packageId, NuGetVersion version, string? packagesDirectory = null, string[]? sources = null, CancellationToken cancellationToken = default)
     {
         var packageDir = GetPackageInstalledDir(packageId, version, packagesDirectory);
-        if (Directory.Exists(packageDir))
+        var downloadLock = _packageDownloadLocks.GetOrAdd(Path.GetFullPath(packageDir), static _ => new SemaphoreSlim(1, 1));
+        await downloadLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
         {
-            return packageDir;
-        }
+            if (Directory.Exists(packageDir))
+            {
+                return packageDir;
+            }
 
-        var packagerIdentity = new PackageIdentity(packageId, version);
-        var pkgDownloadContext = new PackageDownloadContext(_sourceCacheContext);
+            var packagerIdentity = new PackageIdentity(packageId, version);
+            var pkgDownloadContext = new PackageDownloadContext(_sourceCacheContext);
 
-        foreach (var sourceRepository in GetSourceRepositories(packageId, sources))
-        {
-            var downloadRes = await sourceRepository.GetResourceAsync<DownloadResource>(cancellationToken)
-                .ConfigureAwait(false);
-            ArgumentNullException.ThrowIfNull(downloadRes);
-            using var downloadResult = await RetryHelper.TryInvokeAsync(async () =>
-                await downloadRes.GetDownloadResourceResultAsync(
-                    packagerIdentity,
-                    pkgDownloadContext,
-                    packagesDirectory ?? _globalPackagesFolder,
-                    _nugetLogger,
-                    cancellationToken)
-                    .ConfigureAwait(false), r => r is { Status: DownloadResourceResultStatus.Available or DownloadResourceResultStatus.NotFound },
+            foreach (var sourceRepository in GetSourceRepositories(packageId, sources))
+            {
+                var downloadRes = await sourceRepository.GetResourceAsync<DownloadResource>(cancellationToken)
+                    .ConfigureAwait(false);
+                ArgumentNullException.ThrowIfNull(downloadRes);
+                using var downloadResult = await RetryHelper.TryInvokeAsync(async () =>
+                    await downloadRes.GetDownloadResourceResultAsync(
+                        packagerIdentity,
+                        pkgDownloadContext,
+                        packagesDirectory ?? _globalPackagesFolder,
+                        _nugetLogger,
+                        cancellationToken)
+                        .ConfigureAwait(false), r => r is { Status: DownloadResourceResultStatus.Available or DownloadResourceResultStatus.NotFound },
                     10, cancellationToken: cancellationToken).ConfigureAwait(false);
-            if (downloadResult?.Status != DownloadResourceResultStatus.Available)
-                continue;
+                if (downloadResult?.Status != DownloadResourceResultStatus.Available)
+                    continue;
 
-            _logger.LogInformation("Package({PackageIdentity}) downloaded to {PackageDirectory} from {PackageSource}",
-                packagerIdentity, packageDir, downloadResult.PackageSource ?? sourceRepository.PackageSource.Name);
+                _logger.LogInformation("Package({PackageIdentity}) downloaded to {PackageDirectory} from {PackageSource}",
+                    packagerIdentity, packageDir, downloadResult.PackageSource ?? sourceRepository.PackageSource.Name);
+            }
+
+            return Directory.Exists(packageDir) ? packageDir : null;
         }
-
-        return Directory.Exists(packageDir) ? packageDir : null;
+        finally
+        {
+            downloadLock.Release();
+        }
     }
 
     public async IAsyncEnumerable<(NuGetSourceInfo Source, NuGetVersion Version)> GetPackageVersions(
