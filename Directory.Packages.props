@@ -13,7 +13,7 @@
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="$(RoslynVersion)" />
     <PackageVersion Include="NuGet.Protocol" Version="8.0.1" />
     <PackageVersion Include="System.CommandLine" Version="3.0.1" />
-    <PackageVersion Include="WeihanLi.Common" Version="1.0.94" />
+    <PackageVersion Include="WeihanLi.Common" Version="1.0.95-preview-20261212-093633" />
   </ItemGroup>
   <ItemGroup>
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
