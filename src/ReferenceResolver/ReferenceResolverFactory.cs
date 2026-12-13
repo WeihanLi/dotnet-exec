@@ -4,6 +4,9 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
+#if NET11_0_OR_GREATER
+using Microsoft.Extensions.Logging;
+#endif
 using Microsoft.Extensions.Logging.Abstractions;
 using System.Reflection;
 
@@ -13,8 +16,29 @@ public sealed class ReferenceResolverFactory(IServiceProvider? serviceProvider)
     : IReferenceResolverFactory
 {
     private static readonly char[] ReferenceSchemaSeparator = [':'];
+    private readonly IServiceProvider _serviceProvider = serviceProvider ?? GetDefaultServiceProvider();
 
-    private readonly IServiceProvider _serviceProvider = serviceProvider ?? DependencyResolver.Current;
+#if NET11_0_OR_GREATER
+    private static DefaultServiceProvider GetDefaultServiceProvider()
+    {
+        return new DefaultServiceProvider();
+    }
+
+    private sealed class DefaultServiceProvider : IServiceProvider
+    {
+        public object? GetService(Type serviceType) => serviceType switch
+        {
+            _ when serviceType == typeof(IServiceProvider) => this,
+            _ when serviceType == typeof(ILoggerFactory) => NullLoggerFactory.Instance,
+            _ => null
+        };
+    }
+#else
+    private static IServiceProvider GetDefaultServiceProvider()
+    {
+        return DependencyResolver.Current;
+    }
+#endif
 
     public IReferenceResolver GetResolver(ReferenceType referenceType)
     {

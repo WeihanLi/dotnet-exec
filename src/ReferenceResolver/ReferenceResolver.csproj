@@ -17,7 +17,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     <PackageReference Include="NuGet.Protocol" />
-    <PackageReference Condition=" '$(TargetFramework)' == 'net10.0' " Include="WeihanLi.Common" />
-    <PackageReference Condition=" '$(TargetFramework)' == 'net11.0' " Include="WeihanLi.Core" />
+    <PackageReference Condition="'$(TargetFramework)' == 'net10.0'" Include="WeihanLi.Common" />
+    <PackageReference Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))" Include="WeihanLi.Core" />
   </ItemGroup>
 </Project>
