@@ -16,7 +16,7 @@ internal sealed class TestCommand : Command
         Description = "The xunit test files to test"
     };
 
-    private const string XunitPackageReference = "nuget: xunit.v3,2.0.0";
+    private const string XunitPackageReference = "nuget: xunit.v3.mtp-v2,4.0.4";
     private const string XunitNamespace = "global::Xunit";
     private const string XunitV3Namespace = "global::Xunit.v3";
 
