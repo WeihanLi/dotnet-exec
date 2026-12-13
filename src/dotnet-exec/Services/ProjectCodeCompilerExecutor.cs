@@ -212,7 +212,7 @@ internal sealed class ProjectCodeCompilerExecutor(
     {
         if (File.Exists(script))
         {
-            return Path.GetRelativePath(tempFolderPath, script);
+            return Path.GetFullPath(script);
         }
 
         var scriptFileName = fileName ?? Path.GetRandomFileName();

@@ -2,6 +2,7 @@
 // Licensed under the Apache license version 2.0 http://www.apache.org/licenses/LICENSE-2.0
 
 using Exec.Commands;
+using System.Xml.Linq;
 using WeihanLi.Common.Models;
 using Xunit.v3;
 
@@ -131,6 +132,37 @@ public class IntegrationTests(
 
         var result = await handler.Execute(execOptions);
         Assert.Equal(0, result);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ProjectCompilerUsesAbsoluteSourcePath(bool relativePath)
+    {
+        var fullPath = Path.Combine(Directory.GetCurrentDirectory(), "CodeSamples", "TopLevelSample.cs");
+        var options = new ExecOptions
+        {
+            Script = relativePath ? Path.GetRelativePath(Directory.GetCurrentDirectory(), fullPath) : fullPath,
+            IncludeWideReferences = false,
+            CompilerType = Helper.Project
+        };
+
+        var result = await compilerFactory.GetCompiler(Helper.Project).Compile(options);
+        Assert.True(result.IsSuccess(), result.Msg);
+        Assert.NotNull(result.Data);
+        var tempFolderPath = result.Data.GetProperty<string>("tempFolderPath");
+        Assert.NotNull(tempFolderPath);
+        try
+        {
+            var project = XDocument.Load(Path.Combine(tempFolderPath, "exec.csproj"));
+            var sourcePaths = project.Descendants("Compile").Select(item => (string?)item.Attribute("Include"));
+            Assert.Contains(fullPath, sourcePaths);
+            Assert.Contains("_GlobalUsings.cs", sourcePaths);
+        }
+        finally
+        {
+            Directory.Delete(tempFolderPath, true);
+        }
     }
 
     [Theory(Skip = "NeedWork")]
