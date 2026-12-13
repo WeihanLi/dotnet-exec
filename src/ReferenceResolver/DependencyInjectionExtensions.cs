@@ -3,6 +3,8 @@
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
 using System.Diagnostics.CodeAnalysis;
 
 namespace ReferenceResolver;
@@ -12,7 +14,7 @@ public static class DependencyInjectionExtensions
     public static IServiceCollection AddReferenceResolvers(this IServiceCollection serviceCollection)
     {
         ArgumentNullException.ThrowIfNull(serviceCollection);
-        serviceCollection.AddLogging();
+        serviceCollection.TryAddSingleton<ILoggerFactory, NullLoggerFactory>();
         serviceCollection.TryAddSingleton<INuGetHelper, NuGetHelper>();
         // reference resolvers
         serviceCollection.TryAddSingleton<IReferenceResolverFactory, ReferenceResolverFactory>();
