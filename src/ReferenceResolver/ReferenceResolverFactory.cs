@@ -12,33 +12,11 @@ using System.Reflection;
 
 namespace ReferenceResolver;
 
-public sealed class ReferenceResolverFactory(IServiceProvider? serviceProvider)
+public sealed class ReferenceResolverFactory(IServiceProvider serviceProvider)
     : IReferenceResolverFactory
 {
     private static readonly char[] ReferenceSchemaSeparator = [':'];
-    private readonly IServiceProvider _serviceProvider = serviceProvider ?? GetDefaultServiceProvider();
-
-#if NET11_0_OR_GREATER
-    private static DefaultServiceProvider GetDefaultServiceProvider()
-    {
-        return new DefaultServiceProvider();
-    }
-
-    private sealed class DefaultServiceProvider : IServiceProvider
-    {
-        public object? GetService(Type serviceType) => serviceType switch
-        {
-            _ when serviceType == typeof(IServiceProvider) => this,
-            _ when serviceType == typeof(ILoggerFactory) => NullLoggerFactory.Instance,
-            _ => null
-        };
-    }
-#else
-    private static IServiceProvider GetDefaultServiceProvider()
-    {
-        return DependencyResolver.Current;
-    }
-#endif
+    private readonly IServiceProvider _serviceProvider = serviceProvider;
 
     public IReferenceResolver GetResolver(ReferenceType referenceType)
     {
