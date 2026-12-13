@@ -13,7 +13,7 @@ public class NuGetReferenceResolverTest
     [Fact]
     public async Task Resolve()
     {
-        var references = await _resolver.Resolve("WeihanLi.Common,1.0.72", ExecOptions.DefaultTargetFramework, TestContext.Current.CancellationToken);
+        var references = await _resolver.Resolve("WeihanLi.Common,1.0.95", ExecOptions.DefaultTargetFramework, TestContext.Current.CancellationToken);
         Assert.NotNull(references);
         Assert.NotEmpty(references);
     }
@@ -21,7 +21,7 @@ public class NuGetReferenceResolverTest
     [Fact]
     public async Task ResolveReference()
     {
-        var reference = new NuGetReference("WeihanLi.Common", "1.0.72");
+        var reference = new NuGetReference("WeihanLi.Common", "1.0.95");
         Assert.Equal($"nuget: {reference.Reference}", reference.ReferenceWithSchema());
 
         var references = await _resolver.Resolve(reference.Reference, ExecOptions.DefaultTargetFramework, TestContext.Current.CancellationToken);

@@ -4,9 +4,6 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
-#if NET11_0_OR_GREATER
-using Microsoft.Extensions.Logging;
-#endif
 using Microsoft.Extensions.Logging.Abstractions;
 using System.Reflection;
 

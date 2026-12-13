@@ -14,7 +14,7 @@ public class ReferenceResolverFactoryTest
     [InlineData(ReferenceType.NuGetPackage)]
     public void GetResolverTest(ReferenceType referenceType)
     {
-        var resolver = new ReferenceResolverFactory(null)
+        var resolver = new ReferenceResolverFactory(DependencyResolver.Current)
             .GetResolver(referenceType);
         Assert.NotNull(resolver);
         Assert.Equal(referenceType, resolver.ReferenceType);

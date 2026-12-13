@@ -589,10 +589,10 @@ public class IntegrationTests(
     public async Task ReferenceDuplicateTest()
     {
         var code = """
-        // r: nuget:WeihanLi.Common,1.0.61
-        // r: nuget: WeihanLi.Common,1.0.61
-        // r: nuget: WeihanLi.Common, 1.0.61
-        // r: "nuget: WeihanLi.Common, 1.0.61"
+        // r: nuget:WeihanLi.Common,1.0.95
+        // r: nuget: WeihanLi.Common,1.0.95
+        // r: nuget: WeihanLi.Common, 1.0.95
+        // r: "nuget: WeihanLi.Common, 1.0.95"
         Console.WriteLine("Hello World!");
         """;
         var options = new ExecOptions()
@@ -608,15 +608,15 @@ public class IntegrationTests(
     public async Task ReferenceDuplicateRemoveTest()
     {
         var code = """
-                   // r: nuget:WeihanLi.Common,1.0.64
-                   // r: "nuget: WeihanLi.Common, 1.0.64"
+                   // r: nuget:WeihanLi.Common,1.0.95
+                   // r: "nuget: WeihanLi.Common, 1.0.95"
                    Console.WriteLine("Hello World!");
                    """;
         var options = new ExecOptions()
         {
             Script = code,
             DryRun = true,
-            References = ["-nuget: WeihanLi.Common, 1.0.64"]
+            References = ["-nuget: WeihanLi.Common, 1.0.95"]
         };
         await handler.Execute(options);
         Assert.Empty(options.References);
