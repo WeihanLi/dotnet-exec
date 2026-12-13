@@ -16,6 +16,5 @@ await DotNetPackageBuildProcess
         options.SolutionPath = "./dotnet-exec.slnx";
         options.SrcProjects = srcProjects;
         options.TestProjects = testProjects;
-        options.AllowLocalPush = true;
     })
     .ExecuteAsync(args);
