@@ -36,6 +36,7 @@ public class IntegrationTests(
     [InlineData("EntryMethodRunAsyncSample")]
     [InlineData("FieldKeywordSample")]
     [InlineData("MultipleFileSample")]
+    [InlineData("MultipleFileSample2")]
     public async Task SamplesTestWithSimpleCompiler(string sampleFileName)
     {
         var filePath = $"{sampleFileName}.cs";
@@ -77,6 +78,7 @@ public class IntegrationTests(
     [InlineData("EntryMethodRunAsyncSample")]
     [InlineData("FieldKeywordSample")]
     [InlineData("MultipleFileSample")]
+    [InlineData("MultipleFileSample2")]
     public async Task SamplesTestWithWorkspaceCompiler(string sampleFileName)
     {
         var filePath = $"{sampleFileName}.cs";
