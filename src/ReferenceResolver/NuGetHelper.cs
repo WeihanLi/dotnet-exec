@@ -20,7 +20,7 @@ using NuGetLogLevel = NuGet.Common.LogLevel;
 
 namespace ReferenceResolver;
 
-public sealed class NuGetHelper : INuGetHelper, IDisposable
+public sealed partial class NuGetHelper : INuGetHelper, IDisposable
 {
     private const string LoggerCategoryName = "NuGetClient";
     internal const string NuGetOrgSourceUrl = "https://api.nuget.org/v3/index.json";
@@ -51,14 +51,12 @@ public sealed class NuGetHelper : INuGetHelper, IDisposable
         {
             var configFileFullPath = Path.GetFullPath(configFilePath);
             nugetSettings = Settings.LoadSpecificSettings(root, configFileFullPath);
-            _logger.LogInformation(
-                "NuGetHelper is using the specific nuget config file {NuGetConfigPath}, current working directory: {Root}",
-                configFilePath, root);
+            LogUsingSpecificNuGetConfig(configFilePath, root);
         }
         else
         {
             nugetSettings = Settings.LoadDefaultSettings(root);
-            _logger.LogInformation("NuGetHelper is using the default nuget config file, current working directory: {Root}", root);
+            LogUsingDefaultNuGetConfig(root);
         }
 
         _globalPackagesFolder = SettingsUtility.GetGlobalPackagesFolder(nugetSettings);
@@ -141,7 +139,7 @@ public sealed class NuGetHelper : INuGetHelper, IDisposable
                 if (downloadResult?.Status != DownloadResourceResultStatus.Available)
                     continue;
 
-                _logger.LogInformation("Package({PackageIdentity}) downloaded to {PackageDirectory} from {PackageSource}",
+                LogPackageDownloaded(
                     packagerIdentity, packageDir, downloadResult.PackageSource ?? sourceRepository.PackageSource.Name);
             }
 
@@ -374,7 +372,7 @@ public sealed class NuGetHelper : INuGetHelper, IDisposable
             }
             catch (Exception e)
             {
-                _logger.LogWarning(e, "Exception when GetPackageDependenciesAsync from PackageFolderReader");
+                LogGetPackageDependenciesError(e);
             }
         }
 
@@ -499,6 +497,22 @@ public sealed class NuGetHelper : INuGetHelper, IDisposable
         return (packageDependency.VersionRange.MinVersion ?? packageDependency.VersionRange.MaxVersion)!;
     }
 
+    [LoggerMessage(LogLevel.Information,
+        "NuGetHelper is using the specific nuget config file {NuGetConfigPath}, current working directory: {Root}")]
+    private partial void LogUsingSpecificNuGetConfig(string nuGetConfigPath, string root);
+
+    [LoggerMessage(LogLevel.Information,
+        "NuGetHelper is using the default nuget config file, current working directory: {Root}")]
+    private partial void LogUsingDefaultNuGetConfig(string root);
+
+    [LoggerMessage(LogLevel.Information,
+        "Package({PackageIdentity}) downloaded to {PackageDirectory} from {PackageSource}")]
+    private partial void LogPackageDownloaded(
+        PackageIdentity packageIdentity, string packageDirectory, string packageSource);
+
+    [LoggerMessage(LogLevel.Warning, "Exception when GetPackageDependenciesAsync from PackageFolderReader")]
+    private partial void LogGetPackageDependenciesError(Exception exception);
+
     public void Dispose() => _sourceCacheContext.Dispose();
 }
 
@@ -514,7 +528,7 @@ public sealed class NuGetSourceInfo(string name, string source)
 }
 
 [ExcludeFromCodeCoverage]
-public sealed class NuGetLoggerLoggingAdapter(ILogger logger) : LoggerBase
+public sealed partial class NuGetLoggerLoggingAdapter(ILogger logger) : LoggerBase
 {
     public override void Log(ILogMessage message)
     {
@@ -528,8 +542,16 @@ public sealed class NuGetLoggerLoggingAdapter(ILogger logger) : LoggerBase
             NuGetLogLevel.Minimal => LogLevel.Information,
             _ => LogLevel.None
         };
-        logger.Log(logLevel, message.FormatWithCode());
+        if (!logger.IsEnabled(logLevel))
+            return;
+
+        var formattedMessage = message.FormatWithCode();
+        LogNuGetMessage(logLevel, formattedMessage);
     }
+
+    [LoggerMessage(Message = "{Message}")]
+    private partial void LogNuGetMessage(LogLevel level, string message);
+
     public override Task LogAsync(ILogMessage message)
     {
         Log(message);
