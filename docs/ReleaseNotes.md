@@ -1,5 +1,14 @@
 # Release Notes
 
+## 0.41.0
+
+- Added .NET 11 targeting for `ReferenceResolver`.
+- Serialized concurrent NuGet package downloads to avoid conflicts.
+- Fixed project compilation to use absolute source paths.
+- Added the `#:ref` directive as an alias for `#:include` and refactored directive processing.
+- Updated Roslyn and other dependencies, including the xUnit test package.
+- Improved logging and expanded cross-platform test coverage.
+
 ## 0.40.0
 
 - feat: upgrade dependencies for .NET 11 GA
