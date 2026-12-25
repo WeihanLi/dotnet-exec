@@ -306,6 +306,7 @@ public sealed partial class ExecOptions
         command.Add(new ConfigProfileCommand());
         command.Add(new AliasCommand());
         command.Add(new TestCommand());
+        command.Add(new McpCommand());
 
         return command;
     }

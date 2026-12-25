@@ -2,7 +2,7 @@
 
 ## 0.41.0
 
-- Re-introduced `dotnet-exec-mcp`, an MCP server tool exposing C# script eval/execution as the `execute_csharp_script` tool.
+- Re-introduced `dotnet-exec mcp`, a subcommand starting an MCP server that exposes C# script eval/execution as the `execute_csharp_script` tool, with support for config profiles.
 - Added .NET 11 targeting for `ReferenceResolver`.
 - Serialized concurrent NuGet package downloads to avoid conflicts.
 - Fixed project compilation to use absolute source paths.

@@ -3,6 +3,7 @@
 
 using Exec.Commands;
 using Exec.Contracts;
+using Exec.Mcp;
 using Exec.Services;
 using Exec.Services.Middleware;
 using Microsoft.CodeAnalysis;
@@ -302,6 +303,10 @@ public static class Helper
 
                 case TestCommand testCommand:
                     testCommand.SetAction((parseResult, cancellationToken) => testCommand.InvokeAsync(parseResult, commandHandler, cancellationToken));
+                    break;
+
+                case McpCommand mcpCommand:
+                    mcpCommand.SetAction((_, cancellationToken) => McpServerHost.RunAsync(cancellationToken));
                     break;
             }
         }

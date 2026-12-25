@@ -80,29 +80,27 @@ docker run --rm weihanli/dotnet-exec:latest "ApplicationHelper.RuntimeInfo"
 
 ### MCP 服务支持
 
-`dotnet-exec-mcp` 是一个 [MCP](https://modelcontextprotocol.io/) 服务，将 C# 脚本执行能力以工具的形式暴露给支持 MCP 协议的客户端（例如 GitHub Copilot、Claude Desktop），让 AI 助手可以代为运行一段 C# 脚本或脚本/程序文件。
+`dotnet-exec mcp` 会启动一个 [MCP](https://modelcontextprotocol.io/) 服务，将 C# 脚本执行能力以工具的形式暴露给支持 MCP 协议的客户端（例如 GitHub Copilot、Claude Desktop），让 AI 助手可以代为运行一段 C# 脚本或脚本/程序文件。
 
 ```sh
-# 全局安装 MCP 服务工具
-dotnet tool install -g dotnet-exec-mcp
-
 # 直接运行以验证服务是否启动（该服务通过 stdio 通信，运行后会保持等待直到被终止）
-dotnet-exec-mcp
+dotnet-exec mcp
 ```
 
-在你的 MCP 客户端中配置通过 stdio 启动 `dotnet-exec-mcp`，例如：
+在你的 MCP 客户端中配置通过 stdio 启动 `dotnet-exec mcp`，例如：
 
 ```json
 {
   "servers": {
     "dotnet-exec": {
-      "command": "dotnet-exec-mcp"
+      "command": "dotnet-exec",
+      "args": ["mcp"]
     }
   }
 }
 ```
 
-该服务提供一个 `execute_csharp_script` 工具，接收一段 C# 脚本（可以是原始脚本文本，如 `dotnet-exec "1+1"`，也可以是脚本/程序文件路径，如 `dotnet-exec file.cs`），以及可选的 NuGet 包引用和 `using` 指令，返回执行的退出码、标准输出和标准错误。
+该服务提供一个 `execute_csharp_script` 工具，接收一段 C# 脚本（可以是原始脚本文本，如 `dotnet-exec "1+1"`，也可以是脚本/程序文件路径，如 `dotnet-exec file.cs`），以及可选的 NuGet 包引用、`using` 指令和配置 `profile` 名称，返回执行的退出码、标准输出和标准错误。
 
 ## 快速开始
 
