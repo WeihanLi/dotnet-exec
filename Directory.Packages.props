@@ -11,6 +11,8 @@
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Features" Version="$(RoslynVersion)" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Scripting" Version="$(RoslynVersion)" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="$(RoslynVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
+    <PackageVersion Include="ModelContextProtocol" Version="2.5.0" />
     <PackageVersion Include="NuGet.Protocol" Version="8.0.1" />
     <PackageVersion Include="System.CommandLine" Version="3.0.1" />
     <PackageVersion Include="WeihanLi.Common" Version="1.0.95" />

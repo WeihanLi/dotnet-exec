@@ -291,6 +291,30 @@ docker run --rm -v $(pwd):/workspace weihanli/dotnet-exec:latest MyScript.cs
 
 For the full image tag list, see <https://hub.docker.com/r/weihanli/dotnet-exec/tags>
 
+### MCP Server Support
+
+`dotnet-exec mcp` starts an [MCP](https://modelcontextprotocol.io/) server that exposes C# script execution as a tool for MCP-compatible clients(eg: GitHub Copilot, Claude Desktop), so an AI assistant can evaluate a C# script or run a C# script/program file on your behalf.
+
+```sh
+# Run it directly to verify it starts (it communicates over stdio, so this will keep the server running until it is stopped)
+dotnet-exec mcp
+```
+
+Configure your MCP client to launch `dotnet-exec mcp` via stdio, for example:
+
+```json
+{
+  "servers": {
+    "dotnet-exec": {
+      "command": "dotnet-exec",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+The server exposes a single `execute_csharp_script` tool which accepts a C# script(either raw script text, like `dotnet-exec "1+1"`, or a script/program file path, like `dotnet-exec file.cs`), along with optional NuGet package references, `using` directives and a config `profile` name, and returns the exit code, standard output and standard error of the execution.
+
 ## 📚 Documentation
 
 ### Comprehensive Guides
