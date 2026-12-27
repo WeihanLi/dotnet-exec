@@ -154,7 +154,40 @@ public sealed class RefResolver(INuGetHelper nugetHelper, IReferenceResolverFact
             .Where(x => !x.StartsWith("framework:", StringComparison.OrdinalIgnoreCase))
             .Select(reference => referenceResolverFactory.ResolveReferences(reference, targetFramework, cancellationToken))
             .WhenAll();
-        return result.Flatten().Distinct().ToArray();
+        // Independently resolved packages can bring different versions of the same dependency.
+        // Give Roslyn and the runtime the same version so extension method receivers match.
+        return result.Flatten().Distinct()
+            .GroupBy(Path.GetFileName, StringComparer.OrdinalIgnoreCase)
+            .SelectMany(ResolveConflicts)
+            .ToArray();
+    }
+
+    private static IEnumerable<string> ResolveConflicts(IGrouping<string?, string> paths)
+    {
+        if (paths.Count() == 1) return paths;
+
+        var assemblies = new Dictionary<string, (Version? Version, string Path)>(StringComparer.OrdinalIgnoreCase);
+        foreach (var path in paths)
+        {
+            AssemblyName name;
+            try
+            {
+                name = AssemblyName.GetAssemblyName(path);
+            }
+            catch (BadImageFormatException)
+            {
+                // Native libraries are not assembly references.
+                return paths;
+            }
+
+            var version = name.Version;
+            name.Version = null;
+            if (!assemblies.TryGetValue(name.FullName, out var current) || version > current.Version)
+            {
+                assemblies[name.FullName] = (version, path);
+            }
+        }
+        return assemblies.Values.Select(x => x.Path);
     }
 
     private async Task<IEnumerable<string>> ResolveFrameworkAnalyzers(ExecOptions options)

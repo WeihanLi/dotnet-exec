@@ -167,22 +167,19 @@ public class IntegrationTests(
         }
     }
 
-    [Theory(Skip = "NeedWork")]
-    [InlineData(
-        "https://github.com/WeihanLi/SamplesInPractice/blob/56dda58920fa9921dad50fde4a8333581541cbd2/BalabalaSample/CorrelationIdSample.cs",
-        "https://github.com/WeihanLi/SamplesInPractice/blob/56dda58920fa9921dad50fde4a8333581541cbd2/BalabalaSample/BalabalaSample.csproj"
-        )]
-    public async Task Issue06SampleTest(string sampleFileName, string sampleProjectFile)
+    [Theory]
+    [InlineData("simple")]
+    [InlineData("workspace")]
+    public async Task Issue06SampleTest(string compilerType)
     {
-        var execOptions = new ExecOptions()
+        var samples = Path.Combine(Directory.GetCurrentDirectory(), "CodeSamples");
+        var execOptions = new ExecOptions
         {
-            Script = "await CorrelationIdSample.MainTest();",
-            ProjectPath = sampleProjectFile,
-            AdditionalScripts = [sampleFileName],
+            Script = Path.Combine(samples, "Issue06Sample.cs"),
+            ProjectPath = Path.Combine(samples, "Issue06ConflictingReferences.csproj"),
             IncludeWebReferences = false,
             IncludeWideReferences = false,
-            CompilerType = Helper.Project,
-            ExecutorType = Helper.Project
+            CompilerType = compilerType
         };
 
         var result = await handler.Execute(execOptions);

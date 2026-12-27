@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Keep the versions from #6. Serilog pulls in Logging 7 and Http pulls in Logging 8. -->
+    <PackageReference Include="WeihanLi.Common.Logging.Serilog" Version="1.0.59" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="4.1.0" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.0-preview.1.23110.8" />
+  </ItemGroup>
+</Project>

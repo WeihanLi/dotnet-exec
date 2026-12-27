@@ -3,6 +3,7 @@
 ## 0.42.0
 
 - Re-introduced `dotnet-exec mcp`, a subcommand starting an MCP server that exposes C# script eval/execution as the `execute_csharp_script` tool, with support for config profiles.
+- Fixed CS1929 when packages reference different versions of the same assembly, including `AddSerilog` with `Microsoft.Extensions.Http` ([#6](https://github.com/WeihanLi/dotnet-exec/issues/6)).
 
 ## 0.41.0
 
