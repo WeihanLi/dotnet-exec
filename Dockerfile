@@ -26,7 +26,7 @@ LABEL org.opencontainers.image.description="dotnet-exec, a command-line tool for
 
 ENV DOTNET_EXEC_WEB_REF_ENABLED=${WebReferenceEnabled}
 WORKDIR /app
-COPY --from=build-env /app/out/ ./
+COPY --from=build-env /app/out/dotnet-exec ./dotnet-exec
 ENV PATH="/app:${PATH}"
 RUN chmod +x /app/dotnet-exec
 ENTRYPOINT [ "/app/dotnet-exec" ]
