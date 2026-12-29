@@ -61,5 +61,4 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ReleaseVersion = $(dotnet msbuild .\build\version.props -getProperty:VersionPrefix)
-          gh release create $ReleaseVersion --generate-notes --target main
+          gh release create $(dotnet msbuild .\build\version.props -getProperty:VersionPrefix) --generate-notes --target main
