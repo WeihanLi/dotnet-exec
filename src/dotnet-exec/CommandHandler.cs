@@ -103,7 +103,7 @@ public sealed class CommandHandler(ILogger logger,
         var compiler = compilerFactory.GetCompiler(options.CompilerType);
         var compileStartTime = Stopwatch.GetTimestamp();
         // Pre-warm execution references in parallel with compilation to reduce overall latency
-        var executionRefsTask = refResolver.ResolveReferences(options, false);
+        var executionRefsTask = options.DryRun ? Task.CompletedTask : refResolver.ResolveReferences(options, false);
         var compileResult = await compiler.Compile(options, sourceText);
         var compileElapsed = Stopwatch.GetElapsedTime(compileStartTime);
         logger.LogDebug("Compile elapsed: {Elapsed}", compileElapsed);
